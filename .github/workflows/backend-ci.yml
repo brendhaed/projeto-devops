@@ -12,7 +12,6 @@ on:
       - 'docker-compose.prod.yml'
       - 'nginx/**'
 
-
   pull_request:
     branches: [main]
     paths:
@@ -85,10 +84,23 @@ jobs:
       - name: Build and push frontend image
         uses: docker/build-push-action@v6
         with:
-          context: ./frontend 
+          context: ./frontend
           push: true
           build-args: |
             NEXT_PUBLIC_API_URL=/api
           tags: |
             ghcr.io/brendhaed/projeto-devops-frontend:latest
             ghcr.io/brendhaed/projeto-devops-frontend:${{ github.sha }}
+
+  deploy:
+    runs-on: self-hosted
+    needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy application
+        run: |
+          cd /home/ec2-user/projeto-devops
+          docker compose -f docker-compose.prod.yml pull
+          docker compose -f docker-compose.prod.yml up -d
+          docker image prune -f
