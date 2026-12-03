@@ -85,10 +85,10 @@ jobs:
       - name: Build and push frontend image
         uses: docker/build-push-action@v6
         with:
-          context: ./frontend
+          context: ./frontend 
           push: true
           build-args: |
-            NEXT_PUBLIC_API_URL=
+            NEXT_PUBLIC_API_URL=/api
           tags: |
             ghcr.io/brendhaed/projeto-devops-frontend:latest
             ghcr.io/brendhaed/projeto-devops-frontend:${{ github.sha }}
